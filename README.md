@@ -4,89 +4,88 @@
 [![PlatformIO](https://img.shields.io/badge/PlatformIO-ESP8266-blue)](https://platformio.org/)
 [![ESP8266](https://img.shields.io/badge/ESP8266-NodeMCU--v2-green)](https://www.espressif.com/en/products/som/esp8266)
 
-A modern, stylish WiFi captive portal for ESP8266 microcontrollers. This project creates an open access point that serves a responsive login page with light/dark mode toggle, user tracking, and LED status indicators.
+> **Exploration Project**
+>
+> This repository is a personal exploration project. I built it to try ideas out and learn in public, so expect unfinished edges and changing directions. It is not maintained as a finished product.
 
-## Table of Contents
+## Description
 
-- [WiFi Portal for ESP8266](#wifi-portal-for-esp8266)
-  - [Table of Contents](#table-of-contents)
-  - [Features](#features)
-  - [Prerequisites](#prerequisites)
-  - [Installation](#installation)
-  - [Usage](#usage)
-  - [Customization](#customization)
-    - [WiFi Settings](#wifi-settings)
-    - [Timeout Settings](#timeout-settings)
-    - [LED Pin](#led-pin)
-  - [Technical Details](#technical-details)
-  - [Troubleshooting](#troubleshooting)
-    - [Common Issues](#common-issues)
-    - [Debug Tips](#debug-tips)
-  - [Project Structure](#project-structure)
-  - [Dependencies](#dependencies)
-  - [Contributing](#contributing)
-  - [License](#license)
+This repository contains PlatformIO firmware for a WiFi captive portal on ESP8266 boards. The firmware starts an open access point named "UNKNOWN", redirects connected devices to a login page, and tracks each session until a timeout ends it. The project uses `src/main.cpp` for the firmware logic, `data/sound.mp3` for the login sound, LittleFS for files served by the board, and `platformio.ini` for the PlatformIO configuration.
 
-## Features
+## Project Contents
 
-- **Captive Portal**: Automatic redirection to login page for all connected devices
-- **Modern UI**: Responsive design with light/dark mode toggle
-- **Audio Feedback**: Plays sound on successful login
-- **User Management**: Tracks connected users with automatic timeout (5 minutes)
-- **Visual Indicators**: Onboard LED shows connection status:
-  - Off: No users connected
-  - Steady on: 1 user connected
-  - Blinking (faster with more users): Multiple users connected
-- **Filesystem**: Uses LittleFS for serving static assets
-- **Asynchronous Server**: High-performance web server handling
+- `src/main.cpp`: firmware source. It sets the access point name and password, handles connected users and the timeout, redirects requests to the login page, serves files with LittleFS, and drives the onboard LED. The login page has a responsive layout with a light/dark mode toggle.
+- `data/sound.mp3`: sound file the board plays after a successful login.
+- `platformio.ini`: PlatformIO project configuration for the ESP8266 build.
+- `LICENSE`: MIT License text for this project.
+- `README.md`: project description, running steps, settings, and troubleshooting notes.
+- `CONTRIBUTING.md`: steps for forks, feature branches, hardware tests, and pull requests.
+- `CODE_OF_CONDUCT.md`: community standards and the reporting contact for this repository.
+- `SECURITY.md`: security reporting notes for this exploration project.
+- `.github/PULL_REQUEST_TEMPLATE.md`: pull request template for changes.
+- `.gitignore`: ignored PlatformIO build output and VS Code files.
 
-## Prerequisites
+## Project Structure
 
-- **Hardware**: ESP8266 NodeMCU v2 or compatible board
-- **Software**: PlatformIO IDE or CLI
-- **USB Cable**: For programming the board
+```text
+.github/
+.gitignore
+CODE_OF_CONDUCT.md
+CONTRIBUTING.md
+LICENSE
+README.md
+SECURITY.md
+data/
+platformio.ini
+src/
+```
 
-## Installation
+## Running the Project
 
-1. **Clone the repository**:
+**Prerequisites:**
+
+- Hardware: ESP8266 NodeMCU v2 or compatible board
+- Software: PlatformIO IDE or CLI
+- USB cable for programming the board
+
+**Build and upload:**
+
+1. Clone the repository:
 
    ```bash
    git clone https://github.com/Jars44/wifi-portal.git
    cd wifi-portal
    ```
 
-2. **Open in PlatformIO**:
+2. Open the project in PlatformIO. Launch PlatformIO IDE and open the project folder, or use the PlatformIO CLI in the project directory.
 
-   - Launch PlatformIO IDE and open the project folder
-   - Or use PlatformIO CLI in the project directory
-
-3. **Build and Upload**:
+3. Build and upload the firmware:
 
    ```bash
    platformio run --target upload
    ```
 
-4. **Monitor (optional)**:
+4. Monitor the board. This step is optional:
 
    ```bash
    platformio device monitor
    ```
 
-## Usage
+**Use the portal:**
 
-1. After uploading, the ESP8266 creates a WiFi access point named **"UNKNOWN"** (open network)
+1. After uploading, the ESP8266 creates a WiFi access point named **"UNKNOWN"** (open network).
+2. Connect any device (phone, laptop) to this WiFi network.
+3. Open a web browser. The device redirects the browser to the login page automatically.
+4. Use the login button to authenticate.
+5. The board plays the login sound from `data/sound.mp3` and shows the connection state on the onboard LED.
 
-2. Connect any device (phone, laptop) to this WiFi network
+The LED shows these states:
 
-3. Open a web browser - you'll be automatically redirected to the login page
+- Off: No users connected
+- Steady on: 1 user connected
+- Blinking, faster with more users: Multiple users connected
 
-4. Use the login button to authenticate
-
-5. Enjoy the audio confirmation and observe the LED status
-
-## Customization
-
-### WiFi Settings
+**Change settings in `src/main.cpp`:**
 
 Edit `src/main.cpp` to change the access point configuration:
 
@@ -95,15 +94,11 @@ const char* ssid = "Your_Custom_SSID";      // Access point name
 const char* password = "";                  // Leave empty for open network
 ```
 
-### Timeout Settings
-
-Modify user session timeout:
+Modify the user session timeout:
 
 ```cpp
 const unsigned long userTimeout = 5 * 60 * 1000;  // 5 minutes in milliseconds
 ```
-
-### LED Pin
 
 Change the LED pin if needed:
 
@@ -117,62 +112,32 @@ After changes, rebuild and upload:
 platformio run --target upload
 ```
 
-## Technical Details
+**How the firmware works:**
 
-- **DNS Server**: Redirects all queries to device IP for captive portal
-- **Async Web Server**: Handles HTTP requests efficiently
-- **LittleFS**: Embedded filesystem for static files
-- **User Tracking**: Automatic timeout management
-- **LED Logic**: Proportional blinking speed based on user count
+- The DNS server redirects all queries to the device IP address for the captive portal.
+- The async web server handles HTTP requests.
+- LittleFS stores the files the board serves, including `data/sound.mp3`.
+- User tracking ends a session after the timeout set in `src/main.cpp`.
+- The LED blink speed changes in proportion to the user count.
 
-## Troubleshooting
+Libraries used by the project:
 
-### Common Issues
+- [ESP Async WebServer](https://github.com/me-no-dev/ESPAsyncWebServer): Async HTTP server
+- [ESPAsyncTCP](https://github.com/me-no-dev/ESPAsyncTCP): Async TCP library
+- LittleFS: Embedded filesystem
 
-- **Filesystem not mounting**: Ensure LittleFS data is uploaded
-- **No captive portal**: Verify correct WiFi connection
-- **LED not working**: Check pin connections and GPIO number
+**Fix common problems:**
 
-### Debug Tips
+- Filesystem not mounting: Make sure the LittleFS data is uploaded.
+- No captive portal: Verify the device is connected to the correct WiFi network.
+- LED not working: Check the pin connections and the GPIO number used for the LED.
 
-Use serial monitor for detailed logs:
+Use the serial monitor for detailed logs:
 
 ```bash
 platformio device monitor
 ```
 
-## Project Structure
-
-```text
-wifi-portal/
-├── src/
-│   └── main.cpp          # Main firmware
-├── data/
-│   └── sound.mp3         # Login sound file
-├── include/              # Header files
-├── lib/                  # Custom libraries
-├── test/                 # Unit tests
-├── platformio.ini        # Project config
-├── LICENSE               # MIT License
-└── README.md             # This file
-```
-
-## Dependencies
-
-- [ESP Async WebServer](https://github.com/me-no-dev/ESPAsyncWebServer) - Async HTTP server
-- [ESPAsyncTCP](https://github.com/me-no-dev/ESPAsyncTCP) - Async TCP library
-- LittleFS - Embedded filesystem
-
-## Contributing
-
-Contributions welcome! Please:
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
-
 ## License
 
-Licensed under MIT License - see [LICENSE](LICENSE) for details.
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for the full text.
